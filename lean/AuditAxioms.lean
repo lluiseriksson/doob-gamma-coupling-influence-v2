@@ -1,0 +1,88 @@
+import FiniteExposureMartingale
+import GammaCouplingMatrix
+import ExposureOrderAsymmetry
+import MarkovPolymerChain
+import ConditionalPolymerInfluence
+
+/-!
+# Comprehensive Axiom Audit for DoobGammaInfluence (65 Audited Headline Theorems)
+
+Verifies that every headline theorem across all five modules depends strictly on
+the three standard Lean 4 foundational axioms `[propext, Classical.choice, Quot.sound]`,
+with zero `sorryAx`, zero `Lean.ofReduceBool`, and zero `Lean.trustCompiler`.
+-/
+
+-- Module 1: FiniteExposureMartingale (14 audited declarations)
+#print axioms DoobGammaInfluence.fsum_cauchy_schwarz
+#print axioms DoobGammaInfluence.condExp_constant
+#print axioms DoobGammaInfluence.condExp_proj_orthog
+#print axioms DoobGammaInfluence.condExp_tower_expectation
+#print axioms DoobGammaInfluence.condExp_pull_out
+#print axioms DoobGammaInfluence.condExp_refinement_tower
+#print axioms DoobGammaInfluence.doob_increment_zero_cond_mean
+#print axioms DoobGammaInfluence.doob_telescoping_identity
+#print axioms DoobGammaInfluence.doob_increment_orthogonality
+#print axioms DoobGammaInfluence.doob_exact_covariance_identity
+#print axioms DoobGammaInfluence.doob_variance_quadvar_identity
+#print axioms DoobGammaInfluence.doob_covariance_cauchy_schwarz
+#print axioms DoobGammaInfluence.conditional_bhatia_davis_variance
+#print axioms DoobGammaInfluence.conditional_oscillation_doob_bound
+
+-- Module 2: GammaCouplingMatrix (14 audited declarations)
+#print axioms DoobGammaInfluence.tvDist_metric_props
+#print axioms DoobGammaInfluence.tvDist_kantorovich_oscillation_bound
+#print axioms DoobGammaInfluence.maximal_coupling_exists
+#print axioms DoobGammaInfluence.hamming_telescoping_oscillation
+#print axioms DoobGammaInfluence.coupling_expectation_hamming_bound
+#print axioms DoobGammaInfluence.marton_samson_conditional_osc_bound
+#print axioms DoobGammaInfluence.marton_samson_doob_increment_bound
+#print axioms DoobGammaInfluence.gamma_amplified_variance_bound
+#print axioms DoobGammaInfluence.schur_test_l2_bound
+#print axioms DoobGammaInfluence.gamma_schur_variance_bound
+#print axioms DoobGammaInfluence.gamma_product_collapse
+#print axioms DoobGammaInfluence.gamma_entrywise_monotone_l2
+#print axioms DoobGammaInfluence.azuma_hoeffding_gamma_mgf
+#print axioms DoobGammaInfluence.azuma_hoeffding_gamma_tail
+
+-- Module 3: ExposureOrderAsymmetry (11 audited declarations)
+#print axioms DoobGammaInfluence.binary_lf_cond_mean_zero_exact
+#print axioms DoobGammaInfluence.binary_lf_step0_cond_osc_exact
+#print axioms DoobGammaInfluence.binary_lf_gamma_entry_exact
+#print axioms DoobGammaInfluence.binary_lf_exposure_order_asymmetry
+#print axioms DoobGammaInfluence.binary_lf_concrete_m2_filtration
+#print axioms DoobGammaInfluence.block_spin_exact_factor_m_asymmetry
+#print axioms DoobGammaInfluence.block_spin_concrete_m2_filtration
+#print axioms DoobGammaInfluence.star_root_first_gamma_norm_sq
+#print axioms DoobGammaInfluence.star_exact_doob_variance_identity
+#print axioms DoobGammaInfluence.star_naive_bound_factor_n_failure
+#print axioms DoobGammaInfluence.star_gamma_bound_sharpness
+
+-- Module 4: MarkovPolymerChain (13 audited declarations)
+#print axioms DoobGammaInfluence.markov_kernel_stochastic
+#print axioms DoobGammaInfluence.markov_k_step_formula
+#print axioms DoobGammaInfluence.markov_k_step_tv_exact
+#print axioms DoobGammaInfluence.markov_coalescence_step_coupling
+#print axioms DoobGammaInfluence.markov_coalescence_disagreement_exact
+#print axioms DoobGammaInfluence.geom_sum_closed_form
+#print axioms DoobGammaInfluence.markov_gamma_row_col_bounds
+#print axioms DoobGammaInfluence.markov_gamma_schur_op_bound
+#print axioms DoobGammaInfluence.markov_uniform_doob_variance_bound
+#print axioms DoobGammaInfluence.markov_magnetization_exact_variance
+#print axioms DoobGammaInfluence.markov_v1_fails_for_all_pos_rho
+#print axioms DoobGammaInfluence.markov_exp_weighted_osc_sharpness
+#print axioms DoobGammaInfluence.markov_gamma_vs_true_variance_ceiling
+
+-- Module 5: ConditionalPolymerInfluence (13 audited declarations)
+#print axioms DoobGammaInfluence.v1_two_spin_refutation
+#print axioms DoobGammaInfluence.v1_remark36_marginal_tv_refutation
+#print axioms DoobGammaInfluence.joint_suffix_coupling_rescues_parity_switch
+#print axioms DoobGammaInfluence.v1_unbounded_volume_violation
+#print axioms DoobGammaInfluence.geometric_polymer_series_bound
+#print axioms DoobGammaInfluence.four_dim_exact_scale_cancellation
+#print axioms DoobGammaInfluence.dim_scaling_exponent_dichotomy
+#print axioms DoobGammaInfluence.exposure_tree_geometric_gamma_bound
+#print axioms DoobGammaInfluence.conditional_polymer_doob_bound
+#print axioms DoobGammaInfluence.conditional_polymer_tree_corollary
+#print axioms DoobGammaInfluence.conditional_duhamel_covariance_step
+#print axioms DoobGammaInfluence.conditional_rg_cauchy_geometric_tail
+#print axioms DoobGammaInfluence.decoupling_failure_uv_divergence

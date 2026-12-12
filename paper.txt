@@ -1,0 +1,1859 @@
+AIRR.SCIENCE · ARR-2026-15XPZCFB4T847870 v2 [Mathematical Physics] 12 Dec 2026
+
+Non-Product Doob Exposure-Filtration Influence,
+Marton–Samson Coupling Matrices, Sharp
+Exposure-Order Asymmetry, and Conditional
+Polymer-Remainder Bounds
+Lluis Eriksson
+Independent Researcher, Östersund, Sweden
+editor@airr.science
+
+December 12, 2026
+
+(Version 2 — Record ARR-2026-15XPZCFB4T847870)
+
+Abstract
+We present a complete, self-contained, and formally verified Version 2 reconstruction
+of Record ARR-2026-15XPZCFB4T847870, developing an exact finite-space theory of nonproduct Doob exposure-filtration influence via the upper-triangular Marton–Samson–Paulín
+conditional-coupling matrix Γ. Version 2 explicitly retracts Version 1’s false measureindependent raw-oscillation Doob increment bound (v1 Lemma 3.4 / Proposition 3.5), its
+claim that the route bypasses mixing hypotheses (v1 Remark 3.3), and any unconditional
+four-dimensional continuum Yang–Mills or RG–Cauchy claims. Crucially, we also uncover
+and prove a previously undiagnosed structural defect in Version 1’s own corrigendum sketch
+(v1 Remark 3.6): specifying the leakage matrix via coordinate-wise marginal total variation
+bij = sup dTV (L(Xj | x<i , a), L(Xj | x<i , b)) is still mathematically false for non-additive
+observables such as multi-link polymers or Wilson loops. On an explicit 3-spin parity-switch
+witness with F = 1{X2 = X3 }, both marginal total variations vanish identically (Γmarg = I3 ,
+predicting zero step-1 influence), whereas osc
+f 1 (F ) = 1 and E[(∆1 F )2 ] = 1/4 > 0; we prove
+that every valid joint-suffix coupling π satisfies Pπ (Y2 ̸= Z2 ) + Pπ (Y3 ̸= Z3 ) ≥ 1 = osc
+f 1 (F ),
+rescuing the inequality. Over any linearly ordered field, we establish five machine-verified
+pillars: (1) exact finite exposure filtrations, conditional L2 -projection
+orthogonality, the
+P
+measure-independent Doob covariance identity Covµ (F, G) = t Eµ [∆t F ∆t G], the conditional Bhatia–Davis
+variance refinement, and the corrected conditional-oscillation bound
+P
+Varµ (F ) ≤ 14 t osc
+f t (F )2 ; (2) constructive finite-space maximal couplings, Hamming telescoping, the exact Marton–Samson–Paulín joint-suffix Γ-matrix bound osc
+f i (F ) ≤ (Γc)i ,
+the Γ-amplified variance inequality Varµ (F ) ≤ 41 ∥Γc∥22 , a purely algebraic square-root-free
+Schur operator bound ∥Γc∥22 ≤ R(Γ)C(Γ)∥c∥22 , and exact Γ-amplified Azuma–Hoeffding MGF
+and Chernoff tail inequalities; (3) sharp Θ(n) exposure-order asymmetry theorems on both
+pure-binary rare-event large-field indicator models ({0, 1}m+1 , ratio > m/4) and block-spin
+macro-to-micro models (exact ratio m), alongside exact K1,m broadcast-star Γ-amplification;
+(n)
+(4) exact Toeplitz geometric coupling Γij (ρ) = ρj−i for correlated Markov polymer chains
+−1
+with uniform Schur ceiling (1 − ρ) , exact closed-form magnetization variance refuting
+v1 at every ρ > 0, and exact step-0 sharpness on exponentially weighted observables; and
+(5) the conditional 4D polymer-remainder scale-uniform bound under (H-DEC-Γ), general
+(d, ∆) scaling dichotomy, geometric exposure-tree discharge, conditional Duhamel RG–Cauchy
+tail, and a UV divergence obstruction (16k ) when (H-DEC-Γ) fails. All 65 headline theorems are formally verified in standalone zero-Mathlib Lean 4.36.0 (-DwarningAsError=true,
+0 sorry, axioms strictly within [propext, Classical.choice, Quot.sound]), paired with
+an AST-audited zero-float exact rational/SymPy suite (5/5 suites, 7/7 pytest -W error).
+
+1
+
+Contents
+1 Introduction, Retraction Ledger, and Formalization Boundary
+1.1 Context and Motivation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1.2 Retraction of Version 1 Claims and Diagnosis of the Marginal-TV Gap . . . . . .
+1.3 Relationship to Companion Records (Zero-Overlap Boundary) . . . . . . . . . . .
+
+3
+3
+3
+4
+
+2 Finite Exposure Filtrations and Exact Doob Martingale Theory
+
+4
+
+3 Marton–Samson–Paulín Joint-Suffix Coupling Matrix (Γ-Matrix), Schur Bound,
+and Azuma–Hoeffding Concentration
+6
+3.1 Total Variation, Constructive Maximal Couplings, and Hamming Telescoping . .
+6
+3.2 The Upper-Triangular Γ-Matrix and Exact Variance/Tail Bounds . . . . . . . . .
+7
+4 Exact Refutation of Marginal-TV Decoupling and Sharp Θ(n) Exposure-Order
+Asymmetry
+8
+4.1 Why Marginal Total Variation Fails: The 3-Spin Parity-Switch Theorem . . . . .
+8
+4.2 Sharp Θ(n) Exposure-Order Asymmetry Theorems . . . . . . . . . . . . . . . . .
+9
+4.3 Correlated Broadcast Star Polymer Tree (K1,m ) . . . . . . . . . . . . . . . . . . .
+9
+5 Correlated Markov Polymer Chain: Exact Toeplitz Γ-Matrix, Volume-Uniform
+Schur Ceiling, and Sharpness
+10
+6 Conditional 4D Polymer-Remainder Doob Influence Bound and Scaling Obstructions
+12
+6.1 Imported Structural Hypotheses and Conditional Decoupling (H-DEC-Γ) . . . . 12
+6.2 Main Conditional Scale-Uniform Theorem, Tree Discharge, and Necessity Obstruction 13
+7 Formal Verification Architecture and Master Theorem Ledger
+
+14
+
+8 Conclusion and Open Problems
+
+16
+
+2
+
+1
+
+Introduction, Retraction Ledger, and Formalization Boundary
+
+1.1
+
+Context and Motivation
+
+In multiscale renormalization-group (RG) analyses of four-dimensional lattice gauge theories [2, 5],
+bounding the effect of an irrelevant polymer remainder Vkirr across scales ak = a0 2−k at fixed
+physical volume L4 proceeds via the Duhamel covariance identity
+Eνk,1 [f ] − Eνk,0 [f ] =
+
+Z 1
+0
+
+Covνk,t (f, Vkirr ) dt ,
+
+(1)
+
+where νk,t interpolates smoothly between the reference effective measure (t = 0) and the remainderperturbed measure (t = 1). Ordering the Mk = 4(L/a0 )4 24k links of the fine lattice as e1 , . . . , eMk
+generates a finite exposure filtration F0 ⊂ F1 ⊂ · · · ⊂ FMk and the associated Doob exposure
+martingale Mi (f ) := Eν [f | Fi ] with orthogonal increments ∆i f := Mi (f ) − Mi−1 (f ) and Doob
+influence seminorm
+σν (f ) :=
+2
+
+Mk
+X
+
+Eν (∆i f )2 = Varν (f ).
+
+
+
+
+(2)
+
+i=1
+
+Unlike the Efron–Stein seminorm studied in companion record [9] (which enjoys a measure-free
+oscillation upper bound but loses the covariance identity under dependence), the Doob exposure
+seminorm (2) exhibits the exact dual phenomenon:
+• The covariance identity Covν (f, g) = i Eν [∆i f ∆i g] and Cauchy–Schwarz bound | Covν (f, g)| ≤
+σν (f )σν (g) hold identically for every probability measure ν, dependent or independent.
+P
+
+• Conversely, passing from the martingale increment variance Eν [(∆i f )2 | Fi−1 ] to the raw
+single-coordinate oscillation osci (f ) is NOT measure-independent: under a coupled
+measure ν, revealing coordinate Xi alters the conditional distribution of all unexposed future
+coordinates (Xi+1 , . . . , Xn ), transmitting indirect influence into ∆i f .
+
+1.2
+
+Retraction of Version 1 Claims and Diagnosis of the Marginal-TV Gap
+
+Version 1 of Record ARR-2026-15XPZCFB4T847870 asserted an unconditional increment-oscillation
+bound Eν [(∆i f )2 | Fi−1 ] ≤ 14 oscei (f )2 for arbitrary probability measures (v1 Lemma 3.4 /
+Proposition 3.5), advertised this as freeing the argument from mixing assumptions (v1 Remark 3.3),
+and concluded that it established the RG–Cauchy property for 4D lattice Yang–Mills theory.
+An appended revision note in the archived draft flagged v1 Lemma 3.4 as false via a two-spin
+counterexample and informally proposed replacing raw oscillation by a one-sided leakage matrix
+bij defined as “the oscillation of the conditional law of Uej under a change of Uei ” (v1 Remark 3.6).
+In this complete Version 2 reconstruction, we formally retract every overclaimed or defective assertion of Version 1 and establish a second, sharper mathematical finding: even
+v1 Remark 3.6’s marginal-law definition of bij is mathematically insufficient for
+non-additive observables. Specifically, Theorem 4.1 constructs an exact 4-state distribution over three binary spins (X1 , X2 , X3 ) ∈ {0, 1}3 and the non-additive parity observable
+F (X1 , X2 , X3 ) = 1{X2 = X3 } (a minimal model of a multi-link polymer or Wilson plaquette
+coupling two future links). Conditioning on X1 = 0 versus X1 = 1 leaves the marginal laws
+of both X2 and X3 invariant as Ber(1/2), so the marginal total-variation matrix equals the
+identity Γmarg = I3 and predicts (Γmarg osc(F ))1 = 0. Yet M1 (F ) = 1 − X1 gives og
+sc1 (F ) = 1
+and E[(∆1 F )2 ] = 1/4 > 0. Rescuing the non-product Doob influence inequality for general
+(non-additive) observables strictly requires the joint-suffix conditional coupling matrix Γjoint
+of Marton [15], Samson [18], and Paulín [16] (Theorem 4.1).
+Table 1 summarizes the full retraction and correction ledger from Version 1 to Version 2.
+
+3
+
+Table 1: Version 1 Retraction, Correction, and Scope Ledger for ARR-2026-15XPZCFB4T847870.
+Version 1 Item
+
+v2 Status
+
+Exact Mathematical Verdict & Lean/SymPy Certification
+
+v1 Lemma 3.4 / Retracted
+Prop. 3.5 (E[(∆i f )2 | (False)
+Fi−1 ] ≤ 14 osci (f )2 for
+any ν)
+v1 Remark 3.3 (“no in- Retracted
+dependence, mixing, or (False)
+LSI assumptions”)
+
+Refuted by 2-spin counterexample (v1_two_spin_refuta
+tion: osc1 = 0, E[∆20 ] = 1), weak-coupling Markov chain
+∀ρ > 0 (markov_v1_fails_for_all_pos_rho), and factorN volume blow-up (v1_unbounded_volume_violation).
+Only the covariance identity (doob_exact_covariance_id
+entity) and conditional-oscillation bound (conditional_os
+cillation_doob_bound) are measure-independent; passing
+to oscj (F ) requires joint-suffix decoupling (H-DEC-Γ).
+Refuted for non-additive observables by the 3-spin parityswitch theorem (v1_remark36_marginal_tv_refutation:
+Γmarg = I3 , yet osc
+f 0 = 1); replaced by Marton–Samson jointsuffix coupling (H-DEC-Γ) (joint_suffix_coupling_resc
+ues_parity_switch).
+Proven rigorously in Lean (conditional_polymer_doob_b
+ound) strictly conditional on (A1)–(A2), lattice-animal ratio
+q < 1, and joint-suffix decoupling (H-DEC-Γ); fails as 16k if
+(H-DEC-Γ) breaks (decoupling_failure_uv_divergence).
+No unconditional 4D continuum Yang–Mills or Millennium
+mass-gap result is claimed. conditional_rg_cauchy_geom
+etric_tail proves only the abstract finite-horizon geometric
+tail conditional on (H-DEC-Γ) + (A1)–(A2) + (H-LIP).
+
+v1
+Remark
+3.6 Corrected
+(marginal coordinate- (Insufficient)
+wise TV matrix bij )
+
+v1
+Theorem
+1.2
+(supt σνk,t (Vkirr ) ≤ C
+unconditionally)
+
+Re-scoped
+(Conditional)
+
+v1 RG–Cauchy / 4D
+continuum Yang–Mills
+claim
+
+Retracted
+(Open)
+
+1.3
+
+Relationship to Companion Records (Zero-Overlap Boundary)
+
+To prevent duplication across the formally verified multiscale gauge-theory series, the scope of
+Record ARR-2026-15XPZCFB4T847870 (v2) is strictly disjoint from its companions:
+• ARR-2026-6TNWJANDFS91097E [9] studies the Efron–Stein seminorm, approximate tensorization (H-AT), heat-bath Glauber gaps, signed Dobrushin–Scott–Sokal polymer induction, and
+the 16-state Z2 Wilson plaquette axial-gauge spectrum.
+• ARR-2026-6RC0ZG5NW08AZ9WD [8] studies Balaban–Doob UV stability circuit trapping regions
+and coupled small-/large-field flow inequalities.
+• ARR-2026-6RKVSY9K529RTVRV [10] studies multiscale Poincaré variance propagation across
+three regimes and hierarchical block-spin metastability.
+• This record (ARR-2026-15XPZCFB4T847870 v2) is exclusively dedicated to non-product
+Doob exposure-filtration influence via upper-triangular Marton–Samson–Paulín joint-suffix
+coupling matrices Γ, the marginal-vs-joint TV obstruction for non-additive observables, sharp
+Θ(n) exposure-order asymmetry witnesses, Toeplitz geometric Markov polymer chains, and
+the conditional (H-DEC-Γ) polymer-remainder bound.
+
+2
+
+Finite Exposure Filtrations and Exact Doob Martingale Theory
+
+Every general theorem in Sections 2–6 is mechanized in standalone zero-Mathlib Lean 4.36.0
+over an arbitrary linearly ordered field K (Lean.Grind.FieldK, Std.IsLinearOrderK, Lean.Grind
+.OrderedRingK), automatically encompassing both R and exact rational instantiations K = Q.
+
+4
+
+Definition 2.1 (Finite Probability Space and Exposure Filtration). A finite probability space
+P
+(Ω, µ) over K consists of weights w : Fin Ω → K satisfying w(ω) ≥ 0 and ω w(ω) = 1, with
+P
+expectation Eµ [F ] := ω w(ω)F (ω), covariance Covµ (F, G) := Eµ [(F − Eµ F )(G − Eµ G)], and
+variance Varµ (F ) := Covµ (F, F ). A T -step exposure filtration F = (cellt )Tt=0 is a sequence of
+partition maps cellt : Fin Ω → N such that cell0 is constant (trivial F0 ), cellT is injective (discrete
+FT ), and cellt+1 (ω1 ) = cellt+1 (ω2 ) =⇒ cellt (ω1 ) = cellt (ω2 ) for all 0 ≤ t < T .
+For any partition map p : Fin Ω → N, define the cell mass mp (ω) :=
+the conditional expectation
+
+
+0
+
+P
+
+′
+ω ′ :p(ω ′ )=p(ω) w(ω ) and
+
+if mp (ω) = 0,
+X
+1
+Eµ [F | p](ω) :=
+w(ω ′ )F (ω ′ ) if mp (ω) ̸= 0.
+
+ mp (ω)
+′
+′
+ω :p(ω )=p(ω)
+
+(3)
+
+The Doob exposure martingale is Mt (F ) := Eµ [F | cellt ] (0 ≤ t ≤ T ), its increments are
+∆t F := Mt+1 (F ) − Mt (F ) (0 ≤ t < T ), and its quadratic-variation seminorm is σµ (F )2 :=
+PT −1
+2
+t=0 Eµ [(∆t F ) ].
+Theorem 2.2 (Projection Orthogonality, Tower Property, and Exact Doob Covariance Identity).
+Let (Ω, µ) be an arbitrary finite probability space over K, F a T -step exposure filtration, and
+F, G : Fin Ω → K. Then:
+(i) L2 -projection orthogonality (co nd Ex p_ pr oj _o rt ho g ): For every p-measurable H,
+Eµ [H · Eµ [F | p]] = Eµ [H · F ]. In particular, Eµ [Eµ [F | p]] = Eµ [F ] (co nd Ex p_ to we r_ ex
+pe ct at io n ), Eµ [HF | p] = HEµ [F | p] (co nd Ex p_ pu ll _o ut ), and whenever p2 refines p1 ,
+Eµ [Eµ [F | p2 ] | p1 ] = Eµ [F | p1 ] (co nd Ex p_ re fi ne me nt _t ow er ).
+(ii) Martingale-difference telescoping & orthogonality (do ob _i nc re me nt _z er o_ co nd
+_m ea n , do ob _t el es co pi ng _i de nt it y , do ob _i nc re me nt _o rt ho go na li ty ): For every
+P −1
+t, Eµ [∆t F | Ft ] = 0; on every positive-mass state ω, F (ω) − Eµ [F ] = Tt=0
+∆t F (ω); and
+for all s ̸= t, Eµ [∆s F · ∆t G] = 0.
+(iii) Measure-independent covariance & Cauchy–Schwarz (do ob _e xa ct _c ov ar ia nc
+e_ id en ti ty , do ob _v ar ia nc e_ qu ad va r_ id en ti ty , do ob _c ov ar ia nc e_ ca uc hy _s ch wa
+rz ):
+Covµ (F, G) =
+
+TX
+−1
+
+Eµ ∆t F ·∆t G ,
+
+
+
+
+Varµ (F ) = σµ (F )2 ,
+
+t=0
+
+Covµ (F, G)2 ≤ σµ (F )2 σµ (G)2 .
+(4)
+
+Proof structure (mechanized in Fi ni te Ex po su re Ma rt in ga le .l ea n ). Projection orthogonality
+follows by expanding the conditional expectation and interchanging the double finite sum over
+(ω, ω ′ ): on the diagonal block p(ω ′ ) = p(ω), both H(ω) = H(ω ′ ) and mp (ω) = mp (ω ′ ) pull out
+of the ω-sum, whose weight sum equals mp (ω ′ ) and cancels identically (with zero-mass cells
+vanishing since 0 ≤ w(ω ′ ) ≤ mp (ω ′ )). Setting H = 1p1 (·)=p1 (ω) yields the nested tower property,
+which implies Eµ [∆t F | Ft ] = 0 and pairwise orthogonality of ∆s F and ∆t G for s < t since ∆s F
+is Fs+1 -measurable and Fs+1 ⊆ Ft . Expanding (F − Eµ F )(G − Eµ G) via telescoping eliminates
+all off-diagonal terms, giving (4). The Cauchy–Schwarz inequality is proved algebraically without
+P
+square roots via the nonnegative quadratic form t Eµ [(SF ∆t G − SF G ∆t F )2 ] ≥ 0.
+To isolate the exact measure-independent variance bound at step t, we mechanize the
+conditional Bhatia–Davis refinement [3] of Popoviciu’s inequality [17].
+Theorem 2.3 (Conditional Bhatia–Davis Refinement and Corrected Conditional-Oscillation
+Doob Bound). Let (Ω, µ) be an arbitrary finite probability space over K.
+5
+
+(i) Conditional Bhatia–Davis inequality (co nd it io na l_ bh at ia _d av is _v ar ia nc e ):
+If m ≤ Y (ω ′ ) ≤ M on all positive-mass states in the p-cell of ω with mp (ω) > 0, and
+µY := Eµ [Y | p](ω), then
+Eµ (Y − Eµ [Y | p])2 | p (ω) ≤ (M − µY )(µY − m) ≤
+
+
+
+
+(M − m)2
+.
+4
+
+(5)
+
+(ii) Corrected conditional-oscillation Doob inequality (co nd it io na l_ os ci ll at io n_ do
+ob _b ou nd ): Suppose δt ≥ 0 bounds the conditional oscillation at step t in the sense that
+for all positive-mass ω1 , ω2 in the same Ft -cell, |Mt+1 (F )(ω1 ) − Mt+1 (F )(ω2 )| ≤ δt . Then
+for every positive-mass ω and every t:
+|∆t F (ω)| ≤ δt ,
+
+Eµ (∆t F )2 | Ft (ω) ≤
+
+
+
+
+δt2
+,
+4
+
+Varµ (F ) = σµ (F )2 ≤
+
+−1
+1 TX
+δ 2 . (6)
+4 t=0 t
+
+Proof structure. Part (i) expands 0 ≤ Eµ [(M −Y )(Y −m) | p] = (M −µY )(µY −m)−Varµ (Y | p)
+and applies the ordered-field identity 4(M −µY )(µY −m) = (M −m)2 −(M +m−2µY )2 ≤ (M −m)2 .
+For Part (ii), on each positive-mass Ft -cell, finite induction yields a support minimizer ω0 of
+Mt+1 (F ); setting m := Mt+1 (F )(ω0 ) and M := m + δt places Mt+1 (F ) ∈ [m, M ] on the cell, so
+Part (i) yields Eµ [(∆t F )2 | Ft ] ≤ δt2 /4. Taking Eµ [·] via the tower property and summing over t
+gives (6).
+
+3
+
+Marton–Samson–Paulín Joint-Suffix Coupling Matrix (Γ-Matrix),
+Schur Bound, and Azuma–Hoeffding Concentration
+
+Theorem 2.3 is exact for arbitrary measures µ, but its right-hand side depends on the conditional
+oscillation og
+sct (F ) rather than the observable’s intrinsic single-coordinate oscillations cj :=
+oscj (F ). Passing from og
+sct (F ) back to (c0 , . . . , cn−1 ) requires quantifying how conditioning on
+Xi = a versus Xi = b perturbs the joint distribution of the unexposed suffix (Xi , . . . , Xn−1 ).
+
+3.1
+
+Total Variation, Constructive Maximal Couplings, and Hamming Telescoping
+
+For probability measures p, q on Fin m, define dTV (p, q) := 12 y |p(y) − q(y)|. A joint coupling
+π ∈ Π(p, q) is a nonnegative matrix on Fin m × Fin m with row sums p and column sums q, and
+P
+disagreement probability Pπ (U ̸= V ) := u̸=v π(u, v).
+P
+
+Theorem 3.1 (Total Variation Duality, Constructive Maximal Coupling, and Hamming Telescoping). Over any linearly ordered field K:
+(i) Metric & Kantorovich–Rubinstein oscillation bound (tv Di st _m et ri c_ pr op s ,
+tv Di st _k an to ro vi ch _o sc il la ti on _b ou nd ): dTV satisfies 0 ≤ dTV (p, q) ≤ 1, symmetry,
+and the triangle inequality. For any g : Fin m → K with |g(u) − g(v)| ≤ ∆ for all u, v,
+|Ep [g] − Eq [g]| ≤ dTV (p, q) · ∆.
+(ii) Constructive maximal coupling (ma xi ma l_ co up li ng _e xi st s ): For any p, q on Fin m,
+the explicit distribution
+π(u, v) := 1u=v min(pu , qu ) +
+
+(pu − qu )+ (qv − pv )+
+dTV (p, q)
+
+(or 1u=v pu if dTV (p, q) = 0)
+
+belongs to Π(p, q) and achieves exact equality Pπ (U ̸= V ) = dTV (p, q).
+6
+
+(iii) Hamming telescoping (ha mm in g_ te le sc op in g_ os ci ll at io n ): On any finite product
+space (Fin A)n , if changing coordinate j alone changes F by at most cj ≥ 0, then for all
+configurations x, y,
+|F (x) − F (y)| ≤
+
+n−1
+X
+
+cj 1{xj ̸= yj }.
+
+(7)
+
+j=0
+
+3.2
+
+The Upper-Triangular Γ-Matrix and Exact Variance/Tail Bounds
+
+Definition 3.2 (Marton–Samson–Paulín Joint-Suffix Coupling Matrix). Let (Ω, µ) carry coordinates coord : Fin Ω → Fin n → N and an n-step exposure filtration F. An upper-triangular
+n×n
+nonnegative matrix Γ ∈ K≥0
+(Γij = 0 for j < i) is a joint-suffix conditional-coupling matrix
+(GammaCouplingMatrix) if for every exposure step i ∈ {0, . . . , n−1} and every pair of support states
+ω1 , ω2 in the same Fi -cell, there exists a joint coupling π ∈ Π(µ(· | Fi+1 (ω1 )), µ(· | Fi+1 (ω2 )))
+such that
+
+Pπ coordj (U ) ̸= coordj (V ) ≤ Γij
+∀j ∈ {0, . . . , n − 1}.
+(8)
+Note the crucial distinction from v1 Remark 3.6: condition (8) requires a single joint coupling
+π of the entire suffix laws whose marginal coordinate disagreement probabilities are bounded by
+Γij , following [15, 18, 4, 16].
+Theorem 3.3 (Γ-Amplified Doob Influence, Algebraic Schur Test, and Azuma–Hoeffding Bounds).
+n
+Suppose F : Fin Ω → K is Hamming–Lipschitz with oscillation vector c = (c0 , . . . , cn−1 ) ∈ K≥0
+as in (7), and Γ satisfies Definition 3.2. Then:
+(i) Exact conditional-oscillation & increment bounds (ma rt on _s am so n_ co nd it io
+na l_ os c_ bo un d , ma rt on _s am so n_ do ob _i nc re me nt _b ou nd ): For every step i and
+positive-mass state ω,
+og
+sci (F ) ≤ (Γc)i =
+
+n−1
+X
+
+Γij cj ,
+
+|∆i F (ω)| ≤ (Γc)i .
+
+(9)
+
+j=i
+
+(ii) Γ-amplified variance & quadratic-variation inequality (ga mm a_ am pl if ie d_ va ri an
+ce _b ou nd ):
+1
+(10)
+Varµ (F ) = σµ (F )2 ≤ ∥Γc∥22 .
+4
+When Γ = In (product measures), ∥Γc∥22 = ∥c∥22 and (10) collapses to the independent
+bounded-differences inequality Varµ (F ) ≤ 14 ∥c∥22 (ga mm a_ pr od uc t_ co ll ap se ).
+(iii) Square-root-free algebraic Schur test (sc hu r_ te st _l 2_ bo un d , ga mm a_ sc hu r_ va ri
+an ce _b ou nd ): If every row sum of Γ is ≤ R and every column sum is ≤ C, then over any
+ordered field K,
+∥Γc∥22 ≤ R · C · ∥c∥22 ,
+
+n−1
+X
+1
+Varµ (F ) = σµ (F )2 ≤ R · C ·
+c2j .
+4
+j=0
+
+(11)
+
+(iv) Entrywise monotonicity (ga mm a_ en tr yw is e_ mo no to ne _l 2 ): If 0 ≤ Γij ≤ Γ̃ij
+entrywise, then ∥Γc∥22 ≤ ∥Γ̃c∥22 .
+(v) Γ-amplified Azuma–Hoeffding MGF & Chernoff tail (az um a_ ho ef fd in g_ ga mm
+a_ mg f , az um a_ ho ef fd in g_ ga mm a_ ta il ): For any exponential function e : K → K
+satisfying e(0) = 1, e(x + y) = e(x)e(y), e > 0, monotonicity, and Hoeffding’s single-step
+lemma [12, 1], for all λ ∈ K and all t ≥ 0 (when ∥Γc∥22 > 0),
+!
+
+λ2
+Eµ e(λ(F − Eµ F )) ≤ e
+∥Γc∥22 ,
+8
+
+
+
+
+7
+
+2t2
+Pµ (F − Eµ F ≥ t) ≤ e −
+∥Γc∥22
+
+!
+
+.
+
+(12)
+
+Key algebraic step p
+for the p
+square-root-free Schur test (11). Standard textbook proofs of Schur’s
+test write Γij cj = Γij · ( Γij cj ), which requires square roots unavailable in a general ordered
+field K. Instead, we use the exact rational Lagrange identity for each row i:
+
+
+2 
+! 
+X
+X
+ X
+ X
+2  Γij 
+Γik c2k −  Γij cj   =
+Γij Γik (cj − ck )2 ≥ 0.
+j
+
+j
+
+k
+
+j,k
+
+Bounding j Γij ≤ R, summing over i, interchanging i
+ately yields ∥Γc∥22 ≤ R · C · ∥c∥22 with zero square roots.
+P
+
+j , and bounding
+
+P P
+
+i Γij ≤ C immedi-
+
+P
+
+4
+
+Exact Refutation of Marginal-TV Decoupling and Sharp Θ(n)
+Exposure-Order Asymmetry
+
+4.1
+
+Why Marginal Total Variation Fails: The 3-Spin Parity-Switch Theorem
+
+We first prove that even Version 1’s own corrigendum (v1 Remark 3.6, defining leakage via
+marginal coordinate-wise TV) breaks down on non-additive observables, and that joint-suffix
+coupling strictly rescues it.
+Theorem 4.1 (3-Spin Parity-Switch Refutation of Marginal-TV Coupling & Joint-Suffix Rescue).
+Let µ be the uniform distribution on the four binary triples
+Ω4 = (0, 0, 0), (0, 1, 1), (1, 0, 1), (1, 1, 0) ⊂ {0, 1}3 ,
+
+
+so X1 ∼ Ber(1/2), (X2 , X3 ) | {X1 = 0} ∼ Unif{(0, 0), (1, 1)}, and (X2 , X3 ) | {X1 = 1} ∼
+Unif{(0, 1), (1, 0)}. Let F (x1 , x2 , x3 ) := 1{x2 = x3 }, which has coordinate oscillations osc1 (F ) =
+0 and osc2 (F ) = osc3 (F ) = 1. Expose (X1 , X2 , X3 ) in order. Then:
+(i) Complete collapse of marginal TV (v1 _r em ar k3 6_ ma rg in al _t v_ re fu ta ti on ):
+Both marginal conditional laws of X2 and X3 are Ber(1/2) regardless of X1 , so
+dTV L(X2 | X1 = 0), L(X2 | X1 = 1) = 0,
+
+
+dTV L(X3 | X1 = 0), L(X3 | X1 = 1) = 0.
+
+
+Hence the naive marginal-TV matrix satisfies Γmarg = I3 and predicts (Γmarg osc(F ))1 = 0,
+whereas the true Doob step-1 conditional oscillation and variance are
+og
+sc1 (F ) = |M1 (X1 = 0) − M1 (X1 = 1)| = |1 − 0| = 1 > 0,
+
+Eµ [(∆1 F )2 ] =
+
+1
+> 0.
+4
+
+(ii) Joint-suffix rescue (jo in t_ su ff ix _c ou pl in g_ re sc ue s_ pa ri ty _s wi tc h ): For every
+valid joint coupling π ∈ Π(L(X2 , X3 | X1 = 0), L(X2 , X3 | X1 = 1)),
+Pπ (Y2 ̸= Z2 ) + Pπ (Y3 ̸= Z3 ) ≥ 1 = og
+sc1 (F ),
+with equality attained by the minimal-Hamming coupling (0, 0) ↔ (0, 1), (1, 1) ↔ (1, 0).
+Proof. Since {(0, 0), (1, 1)} and {(0, 1), (1, 0)} are disjoint, every pair ((y2 , y3 ), (z2 , z3 )) in the
+support of π satisfies y2 = y3 and z2 ̸= z3 , so at least one of y2 =
+̸ z2 or y3 ̸= z3 holds on every
+support pair. Summing 1{y2 =
+̸ z2 } + 1{y3 ̸= z3 } ≥ 1 against π gives Pπ (Y2 ̸= Z2 ) + Pπ (Y3 ̸=
+Z3 ) ≥ 1.
+
+8
+
+4.2
+
+Sharp Θ(n) Exposure-Order Asymmetry Theorems
+
+A second structural subtlety of non-product Doob filtrations—crucial in multiscale lattice gauge
+RG where one must choose whether to expose macroscopic block spins or rare large-field indicators
+P
+g
+sct (F )2 (and ∥Γc∥22 )
+before or after microscopic links—is that the Doob variance proxy n−1
+t=0 o
+can blow up by an exact factor of Θ(n) purely from reversing the exposure order of the same
+measure µ and observable F .
+Theorem 4.2 (Sharp Θ(n) Exposure-Order Asymmetry on Pure Binary {0, 1}m+1 and Block-Spin
+Pm
+i.i.d.
+Spaces). Let X1 , . . . , Xm ∼ Ber(1/2) and F :=
+j=1 Xj (Var(F ) = m/4, osc0 (F ) = 0,
+oscj (F ) = 1 for 1 ≤ j ≤ m).
+(i) Pure-binary rare-event / large-field indicator witness (bi na ry _l f_ co nd _m ea n_
+ze ro _e xa ct , bi na ry _l f_ st ep 0_ co nd _o sc _e xa ct , bi na ry _l f_ ga mm a_ en tr y_ ex ac t ,
+bi na ry _l f_ ex po su re _o rd er _a sy mm et ry , bi na ry _l f_ co nc re te _m 2_ fi lt ra ti on ):
+Let X0 := 1{X1 = · · · = Xm = 1} ∈ {0, 1} (a single binary large-field event indicator of
+probability 2−m ).
+• Under leaves-first exposure (X1 , . . . , Xm , X0 ), og
+scleaves
+(F ) = 1 (1 ≤ k ≤ m), og
+scleaves
+(F ) =
+k
+0
+P
+leaves 2
+0, and k (og
+sck
+) = m (exact variance m/4).
+• Under indicator-first exposure (X0 , X1 , . . . , Xm ), E[F | X0 = 1] = m, E[F | X0 = 0] =
+m(2m−1 −1)
+2m−1
+1
+, every leaf coupling entry satisfies Γind
+0,j = 2m −1 > 2 , and
+2m −1
+m·2
+og
+scind
+0 (F ) =
+m
+
+og
+scind
+0 (F )
+
+m−1
+
+m
+> ,
+2 −1
+2
+
+2
+
+2 =
+
+g
+scleaves
+(F )
+k
+k o
+
+P
+
+m
+m · 22m−2
+>
+m
+2
+(2 − 1)
+4
+
+∀m ≥ 2.
+
+(13)
+For m = 2, direct evaluation on the explicit 4-state filtration (bi na ry _l f_ co nc re te _m
+2_ fi lt ra ti on ) confirms Var(F ) = 1/2, leaves-first step-1 jump 1, and indicator-first
+step-1 jump 4/3 > 1.
+(ii) Block-spin macro-to-micro witness (bl oc k_ sp in _e xa ct _f ac to r_ m_ as ym me tr y , bl
+P
+oc k_ sp in _c on cr et e_ m2 _f il tr at io n ): Let X0 := m
+j=1 Xj ∈ {0, . . . , m} be the collective
+P
+block-spin variable. Leaves-first exposure achieves k (og
+scleaves
+)2 = m (exact variance m/4),
+k
+g
+schub
+schub
+whereas macro-first exposure (X0 , X1 , . . . , Xm ) gives og
+0 (F ) = m, o
+k (F ) = 0 (k ≥ 1),
+P
+hub 2
+2
+and k (og
+sck ) = m , yielding an exact factor-m blow-up for every m ≥ 1.
+
+4.3
+
+Correlated Broadcast Star Polymer Tree (K1,m )
+
+To quantify Γ-amplification when all coordinates carry unit oscillation osck (F ) = 1, consider
+the broadcast star K1,m (n = m + 1 spins): root X0 ∼ Unif({±1}), and conditionally on X0 ,
+leaves X1 , . . . , Xm are i.i.d. with P(Xk = X0 | X0 ) = (1 + ρ)/2 (ρ ∈ [0, 1]). Take normalized
+P
+magnetization F (x) := 21 m
+k=0 xk , so osck (F ) = 1 for all k ∈ {0, . . . , m}.
+Theorem 4.3 (Broadcast Star Γ-Amplification and Sharpness). Under root-first exposure
+(X0 , X1 , . . . , Xm ) of K1,m (st ar _r oo t_ fi rs t_ ga mm a_ no rm _s q , st ar _e xa ct _d oo b_ va ri an
+ce _i de nt it y , st ar _n ai ve _b ou nd _f ac to r_ n_ fa il ur e , st ar _g am ma _b ou nd _s ha rp ne ss ):
+root
+root
+(i) The exact coupling matrix has Γroot
+0,0 = 1, Γ0,k = ρ (k ≥ 1), Γk,k = 1, and 0 otherwise,
+giving
+
+(Γroot 1)0 = 1 + mρ,
+
+∥Γroot 1∥22 = (1 + mρ)2 + m
+
+= n2 + n − 1 at ρ = 1 .
+
+(ii) The exact Doob variance is
+Var(F ) =
+
+(1 + mρ)2 + m(1 − ρ2 )
+m + 1 + 2mρ + m(m − 1)ρ2
+=
+,
+4
+4
+9
+
+
+
+which strictly exceeds the naive product bound (m + 1)/4 for every m ≥ 1 and ρ ∈ (0, 1],
+reaching an exact factor-n (n = m + 1) violation at ρ = 1.
+(iii) The excess of the Γ-matrix variance bound 14 ∥Γroot 1∥22 over the exact variance is identically
+mρ2 /4; at ρ = 1, the bound-to-truth ratio is (n2 + n − 1)/n2 ≤ 1 + 1/n → 1.
+(a) Sharp Θ(n) Exposure-Order Asymmetry
+16
+
+(b) Broadcast Star K1, 6 (n = 7, osck = 1)
+14
+
+Block-spin macro-first: exact ratio = m
+
+Variance / Doob seminorm squared
+
+Asymptotic lower bound m/4
+Leaves-first baseline ( = 1, exact Var)
+
+2
+
+Exposure-order ratio ∑osck̃ /m
+
+Binary LF indicator ({0, 1}m + 1): step-0 ratio > m/4
+
+14
+12
+10
+8
+6
+4
+2
+
+Γ-matrix bound 14 ((1 + mρ)2 + m)
+Exact Var(F) = 14 ((1 + mρ)2 + m(1 − ρ 2))
+ρ = 1: Var = 49/4
+Naive v1 product bound (m + 1)/4 = 7/4
+(7 × naive; Γ-gap = 6/4)
+v1 violation region
+
+12
+
+10
+
+8
+
+6
+
+4
+
+2
+0
+2
+
+4
+
+6
+
+8
+
+10
+
+12
+
+14
+
+16
+
+0.0
+
+0.2
+
+0.4
+
+0.6
+
+0.8
+
+1.0
+
+Persistence parameter ρ
+
+Number of microscopic leaves m
+
+Figure 1: Exact exposure-order asymmetry and broadcast-star Γ-amplification. (a) Sharp Θ(n)
+P
+blow-up of the Doob conditional-oscillation variance proxy k og
+sc2k /m for both the block-spin
+macro-first ordering (exact ratio = m) and the pure-binary large-field indicator ordering on
+{0, 1}m+1 (step-0 ratio > m/4), relative to the exact leaves-first baseline (= 1). (b) Broadcast
+star K1,6 (n = 7, osck (F ) = 1): exact variance Var(F ), Γ-matrix bound 14 ((1 + mρ)2 + m), and
+naive v1 product bound 7/4 across persistence ρ ∈ [0, 1].
+Table 2 reports exact rational values from our zero-float enumeration engine (src/verify_zer
+o_float.py) for the pure-binary large-field indicator model across m = 2, . . . , 8, verifying (13)
+and recording the full multi-step exposure blow-up ratio.
+
+Table 2: Exact rational exposure-order asymmetry on the pure-binary large-field indicator model
+P
+{0, 1}m+1 (2m equiprobable states, Var(F ) = m/4, leaves-first og
+sc2k = m).
+ind
+
+m−1
+
+P
+
+e ind
+
+(osc0 )2
+m
+
+e ind )2
+
+(osck
+
+m Var(F ) osc
+f 0 (F ) = m2
+2m −1
+
+Step-0 Ratio
+
+2
+3
+4
+5
+6
+7
+8
+
+1/2
+3/4
+1
+5/4
+3/2
+7/4
+2
+
+8/9 ≈ 0.889
+48/49 ≈ 0.980
+256/225 ≈ 1.138
+1280/961 ≈ 1.332
+2048/1323 ≈ 1.548
+28672/16129 ≈ 1.778
+131072/65025 ≈ 2.016
+
+5
+
+Correlated Markov Polymer Chain: Exact Toeplitz Γ-Matrix,
+Volume-Uniform Schur Ceiling, and Sharpness
+
+4/3
+12/7
+32/15
+80/31
+64/21
+448/127
+1024/255
+
+Full Ratio
+
+m
+
+109/72 ≈ 1.514
+2374/1323 ≈ 1.794
+360229/176400 ≈ 2.042
+2467309/1081125 ≈ 2.282
+25653853/10171224 ≈ 2.522
+137639398/49790223 ≈ 2.764
+100983109741/33561223200 ≈ 3.009
+
+Lower Bound m/4
+1/2
+3/4
+1
+5/4
+3/2
+7/4
+2
+
+We now construct a complete solvable benchmark where the joint-suffix coupling matrix Γ is
+computable in exact closed form for arbitrary volume n, satisfies a volume-uniform Schur operator
+ceiling, refutes Version 1 at every positive coupling ρ > 0, and attains exact sharpness.
+
+10
+
+Consider the symmetric binary Markov polymer chain (X0 , . . . , Xn−1 ) ∈ {±1}n with uniform
+initial spin X0 ∼ Unif({±1}) and persistence transition kernel
+Pρ (x, y) :=
+
+1 + ρ xy
+,
+2
+
+x, y ∈ {±1},
+
+ρ ∈ [0, 1).
+
+(14)
+
+Theorem 5.1 (Exact Markov Coalescence Coupling, Toeplitz Γ-Matrix, and Volume-Uniform
+Schur Bound). For the binary Markov chain (14) over any linearly ordered field K with ρ ∈ [0, 1):
+(i) k-step law and exact TV (ma rk ov _k er ne l_ st oc ha st ic , ma rk ov _k _s te p_ fo rm ul a ,
+ma rk ov _k _s te p_ tv _e xa ct ): For every k ∈ N and x, y ∈ {±1},
+(Pρk )(x, y) =
+
+1 + ρk xy
+,
+2
+
+dTV Pρk (+1, ·), Pρk (−1, ·) = ρk .
+
+
+(ii) Exact joint maximal coalescence coupling (ma rk ov _c oa le sc en ce _s te p_ co up li ng ,
+ma rk ov _c oa le sc en ce _d is ag re em en t_ ex ac t ): Iterating the one-step maximal coupling
+preserves coalescence (Yk = Zk =⇒ Yk+1 = Zk+1 a.s.) and reduces disagreement by factor
+ρ per step, yielding exact suffix disagreement probability Pπ (Yj ̸= Zj ) = ρj−i for all j ≥ i.
+Thus the exact upper-triangular Marton–Samson matrix is Toeplitz geometric:
+(
+(n)
+Γij (ρ) =
+
+ρj−i
+0
+
+if i ≤ j,
+if j < i.
+
+(15)
+
+(iii) Volume-uniform Schur operator ceiling (ge om _s um _c lo se d_ fo rm , ma rk ov _g am ma
+_r ow _c ol _b ou nd s , ma rk ov _g am ma _s ch ur _o p_ bo un d , ma rk ov _u ni fo rm _d oo b_ va ri
+an ce _b ou nd ): Every row sum and every column sum of Γ(n) (ρ) is bounded uniformly in n
+by (1 − ρ)−1 . Consequently, for every n ≥ 1 and every Hamming–Lipschitz observable F
+with oscillation vector c,
+∥Γ(n) (ρ) c∥22 ≤
+
+1
+∥c∥22 ,
+(1 − ρ)2
+
+Varµ (F ) = σµ (F )2 ≤
+
+n−1
+X
+1
+c2 .
+2
+4(1 − ρ) j=0 j
+
+(16)
+
+Theorem 5.2 (Exact Magnetization Variance, Weak-Coupling Refutation of v1, and Exponential-Weight Sharpness). For the n-spin Markov polymer chain with persistence ρ ∈ [0, 1):
+(i) Exact closed-form magnetization variance (ma rk ov _m ag ne ti za ti on _e xa ct _v ar ia
+P
+nc e ): For F (x) = 21 n−1
+j=0 xj (oscj (F ) = 1),
+X
+1 n−1
+1
+1 + ρ 2ρ(1 − ρn )
+Varµ (F ) =
+ρ|i−j| =
+n
+−
+.
+4 i,j=0
+4
+1−ρ
+(1 − ρ)2
+
+
+
+
+(17)
+
+(ii) Weak-coupling refutation of v1 (ma rk ov _v 1_ fa il s_ fo r_ al l_ po s_ rh o ): For every
+n ≥ 2 and every ρ ∈ (0, 1), Varµ (F ) > n/4 strictly, refuting v1’s naive bound already at
+arbitrarily weak positive coupling and diverging as (1 + ρ)/(1 − ρ) → ∞ as ρ → 1− .
+(iii) Exact step-0 sharpness on exponentially weighted observables (ma rk ov _e xp _w
+P
+j
+j
+ei gh te d_ os c_ sh ar pn es s ): For Fα (x) := 12 n−1
+j=0 α xj (α ≥ 0, cj = α ), the step-0
+conditional oscillation attains exact equality with the Γ-matrix bound:
+og
+sc0 (Fα ) =
+
+n−1
+X
+
+(ρα)j = Γ(n) (ρ) c 0 .
+
+j=0
+
+11
+
+
+
+(iv) Exact bulk tightness ceiling (ma rk ov _g am ma _v s_ tr ue _v ar ia nc e_ ce il in g ): For all
+n ≥ 1 and ρ ∈ [0, 1),
+n 1+ρ
+n
+,
+Varµ (F ) ≤ ·
+≤
+4 1−ρ
+4(1 − ρ)2
+with exact asymptotic ratio between the volume-uniform Schur ceiling and the true bulk
+1
++
+variance equal to 1−ρ
+2 (approaching 1 as ρ → 0 ).
+
+1+ρ
+Bulk exact lim Var(F)/n = 4(1
+− ρ)
+n→∞
+
+Finite chain n = 7 exact Var(F)/7
+Naive v1 bound 1/4 (violated ∀ρ > 0)
+
+Exposure step i
+
+Per-site variance Var(F)/n (log scale)
+
+1
+Volume-uniform Schur Γ-ceiling 4(1 −
+ρ)2
+
+101
+
+100
+
+1
+
+1
+
+0.75
+
+0.56
+
+0.42
+
+0.32
+
+0.24
+
+0.18
+
+0.13
+
+2
+
+0
+
+1
+
+0.75
+
+0.56
+
+0.42
+
+0.32
+
+0.24
+
+0.18
+
+3
+
+0
+
+0
+
+1
+
+0.75
+
+0.56
+
+0.42
+
+0.32
+
+0.24
+
+4
+
+0
+
+0
+
+0
+
+1
+
+0.75
+
+0.56
+
+0.42
+
+0.32
+
+5
+
+0
+
+0
+
+0
+
+0
+
+1
+
+0.75
+
+0.56
+
+0.42
+
+6
+
+0
+
+0
+
+0
+
+0
+
+0
+
+1
+
+0.75
+
+0.56
+
+7
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+1
+
+0.75
+
+8
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+1
+
+1
+
+2
+
+3
+
+4
+
+5
+
+6
+
+7
+
+8
+
+1.0
+
+0.8
+
+0.6
+
+0.4
+
+Γij = ρ j − i
+
+(b) Upper-Triangular Toeplitz Matrix Γ(8)(ρ = 3/4)
+
+(a) Markov Polymer Chain: Schur Γ-Ceiling vs. Exact Law
+
+0.2
+
+0.0
+0.0
+
+0.2
+
+0.4
+
+0.6
+
+0.8
+
+Markov persistence ρ ∈ [0, 0.85]
+
+Future coordinate index j
+
+Figure 2: Correlated Markov polymer chain exact analysis. (a) Per-site variance Var(F )/n versus
+1+ρ
+1
+persistence ρ: volume-uniform Schur Γ-ceiling 4(1−ρ)
+2 , exact bulk limit 4(1−ρ) , exact finite chain
+n = 7, and naive v1 bound 1/4 (violated strictly for every ρ > 0). (b) Exact upper-triangular
+(8)
+Toeplitz coupling matrix Γij (ρ) = ρj−i at ρ = 3/4.
+Table 3 displays the exact rational verification data at n = 7 from our zero-float brute-force 27 state enumeration engine (src/verify_zero_float.py), confirming every bound in Theorems 5.1
+and 5.2.
+Table 3: Exact rational 27 -state Markov polymer chain verification (n = 7, naive v1 bound
+= 7/4 = 1.75).
+ρ
+
+Exact Var(F )
+
+Exact Γ-Bound 14 ∥Γ1∥22
+
+0
+7/4 = 1.750
+7/4 = 1.750
+1/4 22073/8192 ≈ 2.694 190888649/67108864 ≈ 2.844
+1/2
+545/128 ≈ 4.258
+87637/16384 ≈ 5.349
+3/4 57761/8192 ≈ 7.051 822408073/67108864 ≈ 12.255
+
+6
+
+7
+Schur Bound 4(1−ρ)
+2
+
+7/4 = 1.750
+28/9 ≈ 3.111
+7
+28
+
+Ratio Var /Naive
+
+osc
+f 0 (F1/2 )
+
+1.000
+1
+22073/14336 ≈ 1.540 299593/262144 ≈ 1.143
+545/224 ≈ 2.433
+5461/4096 ≈ 1.333
+57761/14336 ≈ 4.029 418993/262144 ≈ 1.598
+
+Conditional 4D Polymer-Remainder Doob Influence Bound
+and Scaling Obstructions
+
+We now apply the exact non-product Γ-matrix framework of Sections 2–5 to the multiscale
+polymer-remainder setting of Record ARR-2026-15XPZCFB4T847870, making every imported
+hypothesis explicit and proving both the conditional scale-uniform bound and a sharp necessity
+obstruction when decoupling fails.
+
+6.1
+
+Imported Structural Hypotheses and Conditional Decoupling (H-DEC-Γ)
+
+Consider a finite-volume 4D lattice at RG scale k ≥ 0 with Mk = 4(L/a0 )4 24k = 4Vphys 16k links
+P
+and irrelevant polymer remainder Vkirr = X∈Pk Φk (X) (imported structurally from [2, 5, 6]):
+12
+
+Assumption 6.1 (Imported Polymer Oscillation Input (A1)–(A2) + Lattice-Animal Entropy).
+There exist Cosc ≥ 0 and q = Canim e−κ ∈ [0, 1) (where Canim is the rooted bond-animal growth
+constant [13, 11, 14]; exact enumeration in src/verify_zero_float.py confirms rooted Z2
+bond-animal counts {1, 6, 33, 176} for n = 1..4, strictly below (2d)2n = 16n ) such that every
+single-link oscillation of Vkirr satisfies
+osce (Vkirr ) ≤ Cosc 2−2k
+
+N
+X
+
+qm ≤
+
+m=1
+
+Cosc q −k
+4
+1−q
+
+(
+
+). (18)
+Assumption 6.2 (Conditional Joint-Suffix Decoupling (H-DEC-Γ)). For the interpolating
+measure νk,t at scale k and t ∈ [0, 1], there exists an exposure ordering F whose upper-triangular
+Marton–Samson–Paulín joint-suffix coupling matrix Γ(k,t) (Definition 3.2) obeys uniform Schur
+row/column ceilings
+max
+i
+
+MX
+k −1
+
+(k,t)
+
+Γij
+
+≤ Λrow ,
+
+max
+j
+
+j=i
+
+j
+X
+(k,t)
+
+Γij
+
+≤ Λcol ,
+
+(19)
+
+i=0
+
+with Λrow , Λcol < ∞ independent of k and t.
+Remark 6.3 (Open Status of (H-DEC-Γ) for 4D SU(Nc ) Yang–Mills). Assumption 6.2 is an
+unproved conditional hypothesis for four-dimensional SU(Nc ) interpolating Gibbs measures
+νk,t in the small-field weak-coupling regime. Moreover, in view of Theorem 4.2, the exposure
+ordering F must avoid exposing global macroscopic or large-field indicators ahead of microscopic
+links, and by [9] axial gauge fixing or restriction to gauge-invariant observables is structurally
+necessary at weak coupling.
+
+6.2
+
+Main Conditional Scale-Uniform Theorem, Tree Discharge, and Necessity
+Obstruction
+
+Theorem 6.4 (Conditional Scale-Uniform Polymer-Remainder Doob Bound, (d, ∆) Dichotomy,
+and RG–Cauchy Interface). Over any linearly ordered field K:
+(i) Exact 4D scale cancellation & general (d, ∆) dichotomy (fo ur _d im _e xa ct _s ca
+le _c an ce ll at io n , di m_ sc al in g_ ex po ne nt _d ic ho to my ): With Mk = 4Vphys (2d )k and
+osce ∝ (2−∆ )k , the combined variance scale factor 2dk · (2−∆k )2 equals 1 identically at
+d = 2∆ (including d = 4, ∆ = 2), stays ≤ 1 whenever d ≤ 2∆, and diverges at least as 2k
+whenever d ≥ 2∆ + 1.
+(ii) Main Conditional Polymer-Remainder Doob Bound (co nd it io na l_ po ly me r_ do
+ob _b ou nd ): Under Assumptions 6.1 and 6.2, for every RG scale k ∈ N and interpolation
+t ∈ [0, 1],
+
+
+Cosc q 2
+irr 2
+irr
+σνk,t (Vk ) = Varνk,t (Vk ) ≤ Λrow Λcol Vphys
+,
+(20)
+1−q
+manifestly independent of k and t.
+(iii) Geometric exposure-tree discharge (ex po su re _t re e_ ge om et ri c_ ga mm a_ bo un d ,
+co nd it io na l_ po ly me r_ tr ee _c or ol la ry ): If the exposure graph has at most br links
+at graph distance r and Γij ≤ C0 ρdist(i,j) with 0 ≤ bρ < 1, then (H-DEC-Γ) holds with
+C0
+Λrow = Λcol = 1−bρ
+, yielding
+σνk,t (Vkirr )2 ≤
+
+
+
+C0
+1 − bρ
+13
+
+2
+
+
+
+Vphys
+
+Cosc q
+1−q
+
+2
+
+.
+
+(iv) Conditional Duhamel covariance step & finite RG–Cauchy tail (co nd it io na
+l_ du ha me l_ co va ri an ce _s te p , co nd it io na l_ rg _c au ch y_ ge om et ri c_ ta il ): If in
+addition a test observable f obeys blocking contraction σνk,t (f ) ≤ Clip 4−k (H-LIP), then
+| Covνk,t (f, Vkirr )| ≤ Clip CV 4−k where CV2 is the right-hand side of (20), and summing across
+P
+−(k+j) ≤
+any finite RG horizon j ∈ {k, . . . , k + m − 1} yields the geometric tail m−1
+j=0 Cstep 4
+4
+−k (matching the geometric summability input required by [7], strictly conditional
+3 Cstep 4
+on (H-DEC-Γ) + (A1)–(A2) + (H-LIP)).
+(v) Quantitative necessity obstruction (de co up li ng _f ai lu re _u v_ di ve rg en ce ): Conversely, if (H-DEC-Γ) fails with extensive amplification ∥Γ(k) 1∥22 ≥ c0 Mk2 (as in the broadcast
+star at ρ = 1 or phase coexistence ρ → 1− ), then despite 4D oscillation decay C1 4−k , the
+Γ-amplified bound diverges exponentially as
+
+(a) 3-Spin Parity Switch (F = 1{X2 = X3}): Marginal vs. Joint Γ
+1.2
+
+Step-1 oscillation modulus
+
+1 (EXACT)
+
+1 (EXACT)
+
+1 (EXACT)
+
+1.0
+
+0.8
+
+0.6
+
+0.4
+
+0.2
+0 (FAILS)
+
+0 (FAILS)
+
+Naive v1
+osc1(F)
+
+v1 Rem. 3.6
+(Γmargosc)1
+
+0.0
+
+True cond.
+osc1̃ (F)
+
+Joint-suffix
+(Γjointosc)1
+
+Normalized Doob seminorm factor (log scale)
+
+c0 Mk2 (C1 4−k )2
+2
+= 4c0 Vphys
+C12 · 16k −→ +∞
+4
+
+(b) (d, Δ = 2) Scaling Dichotomy & (H-DEC-Γ) Necessity
+d = 3, Δ = 2 with (H-DEC-Γ): 2−k (UV decay)
+d = 4, Δ = 2 with (H-DEC-Γ): 1 (exact cancellation)
+
+106
+
+d = 5, Δ = 2 with (H-DEC-Γ): 2k (divergent)
+d = 4, Δ = 2 without (H-DEC-Γ): 16k (extensive blow-up)
+
+104
+
+102
+
+100
+
+10−2
+0
+
+True Doob
+2√ [Δ21]
+
+(k → ∞).
+
+1
+
+2
+
+3
+
+4
+
+5
+
+6
+
+Renormalization group scale k
+
+Figure 3: (a) 3-Spin Parity-Switch counterexample (F = 1{X2 = X3 }): both naive v1 oscillation
+(osc1 = 0) and v1 Remark 3.6 marginal-TV coupling ((Γmarg osc)1 = 0) collapse to zero and fail,
+while the Marton–Samson joint-suffix
+coupling (Γjoint osc)1 ≥ 1 matches the exact conditional
+q
+oscillation og
+sc1 (F ) = 1 and 2 E[∆21 ] = 1. (b) Dimensional scaling factor 2(d−2∆)k at ∆ = 2
+under (H-DEC-Γ) (d = 3, 4, 5) versus the 16k UV blow-up when (H-DEC-Γ) fails.
+
+7
+
+Formal Verification Architecture and Master Theorem Ledger
+
+The entire mathematical development is independently verified by two complementary artifacts
+hosted in the public MIT repository https://github.com/lluiseriksson/doob-gamma-coupl
+ing-influence-v2 (release tag v1.0.0):
+1. Standalone Zero-Mathlib Lean 4.36.0 Formalization (lean/*.lean): Five modular
+files plus lean/AuditAxioms.lean, totaling 65 audited headline theorems. Every module compiles with -DwarningAsError=true, zero sorry, zero admit, zero native_decide,
+and AuditAxioms.lean confirms that every single declaration depends strictly on the standard foundational axioms [propext, Classical.choice, Quot.sound] (with markov_coa
+lescence_disagreement_exact depending on zero axioms).
+2. AST-Audited Zero-Float Exact Rational/SymPy Suite (src/verify_zero_float.py
+and tests/test_doob_gamma_influence.py): Enforces via Python AST inspection that
+14
+
+zero float/complex literals, zero float() calls, zero .evalf() calls, and zero floating-point
+library imports occur anywhere in the verification or test code. All 5/5 exact suites and 7/7
+pytest -v -W error tests pass, generating data/verification_summary.json.
+Table 4 provides the complete scope and formalization boundary mapping all 65 Lean
+declarations to their mathematical claims and SymPy verification suites.
+Table 4: Master Scope & Formalization Boundary Ledger (65
+Audited Lean 4.36.0 Declarations, Standard Axioms Only).
+Module
+
+Audited Lean Declarations
+
+Scope
+
+SymPy / Pytest
+Check
+
+FiniteExposure
+Martingale.lean
+
+fsum_cauchy_schwarz,
+condExp_constant,
+condExp_proj_orthog,
+condExp_tower_expectation,
+condExp_pull_out,
+condExp_refinement_tower,
+doob_increment_zero_cond_mean,
+doob_telescoping_identity,
+doob_increment_orthogonality,
+doob_exact_covariance_identity,
+doob_variance_quadvar_identity,
+doob_covariance_cauchy_schwarz,
+conditional_bhatia_davis_varianc
+e, conditional_oscillation_doob_b
+ound
+
+Unconditional
+(any finite (Ω, µ)
+over ordered
+field K)
+
+exact_doob_filtr
+ation in Suites 1–4
+
+tvDist_metric_props, tvDist_kanto
+rovich_oscillation_bound,
+maximal_coupling_exists,
+hamming_telescoping_oscillation,
+coupling_expectation_hamming_bou
+nd, marton_samson_conditional_os
+c_bound, marton_samson_doob_incre
+ment_bound,
+gamma_amplified_variance_bound,
+schur_test_l2_bound,
+gamma_schur_variance_bound,
+gamma_product_collapse,
+gamma_entrywise_monotone_l2,
+azuma_hoeffding_gamma_mgf,
+azuma_hoeffding_gamma_tail
+
+Unconditional
+(any joint-suffix
+Γ; Azuma via
+
+binary_lf_cond_mean_zero_exact,
+binary_lf_step0_cond_osc_exact,
+binary_lf_gamma_entry_exact, bina
+ry_lf_exposure_order_asymmetry,
+binary_lf_concrete_m2_filtration,
+block_spin_exact_factor_m_asymme
+try, block_spin_concrete_m2_filtr
+ation,
+star_root_first_gamma_norm_sq, st
+ar_exact_doob_variance_identity,
+star_naive_bound_factor_n_failur
+e, star_gamma_bound_sharpness
+
+Unconditional
+(exact
+closed-form
+finite models,
+∀m)
+
+(14 decls)
+
+GammaCoupling
+Matrix.lean (14
+
+decls)
+
+ExposureOrder
+Asymmetry.lean
+
+(11 decls)
+
+15
+
+SubGaussianE
+xp)
+
+(all cell variances,
+telescoping,
+orthogonality)
+
+exact_tv, Suites 1, 3,
+4 (maximal coupling,
+Schur test on
+n = 4, 8, 12)
+
+Suites 2 & 3 (m = 2..8
+exact 2m binary LF &
+block-spin; m = 1..6
+star)
+
+Module
+
+Audited Lean Declarations
+
+Scope
+
+SymPy / Pytest
+Check
+
+MarkovPolymer
+Chain.lean (13
+
+markov_kernel_stochastic,
+markov_k_step_formula,
+markov_k_step_tv_exact,
+markov_coalescence_step_coupling,
+markov_coalescence_disagreement_
+exact, geom_sum_closed_form,
+markov_gamma_row_col_bounds,
+markov_gamma_schur_op_bound, mark
+ov_uniform_doob_variance_bound,
+markov_magnetization_exact_varia
+nce,
+markov_v1_fails_for_all_pos_rho,
+markov_exp_weighted_osc_sharpnes
+s, markov_gamma_vs_true_variance_
+ceiling
+
+Unconditional
+(exact ∀n ∈
+N, ρ ∈ [0, 1))
+
+Suite 4 (2n exact chain
+n = 2..7, symbolic Pρk ,
+F1/2 sharpness)
+
+ConditionalPol
+ymer
+Influence.lean
+
+v1_two_spin_refutation, v1_remar
+k36_marginal_tv_refutation,
+joint_suffix_coupling_rescues_pa
+rity_switch,
+v1_unbounded_volume_violation,
+geometric_polymer_series_bound,
+four_dim_exact_scale_cancellatio
+n, dim_scaling_exponent_dichotomy,
+exposure_tree_geometric_gamma_bo
+und,
+conditional_polymer_doob_bound,
+conditional_polymer_tree_corolla
+ry, conditional_duhamel_covarian
+ce_step, conditional_rg_cauchy_ge
+ometric_tail,
+decoupling_failure_uv_divergence
+
+Refutations
+unconditional;
+RG closure
+strictly
+conditional on
+(H-DEC-Γ) +
+(A1)–(A2) +
+(H-LIP)
+
+Suites 1 & 5 (parity
+switch, 4D cancellation,
+Z2 animal counts, 16k
+blow-up)
+
+decls)
+
+(13 decls)
+
+8
+
+Conclusion and Open Problems
+
+Version 2 of Record ARR-2026-15XPZCFB4T847870 replaces Version 1’s flawed measure-independent
+Doob increment inequality—and its subtly incomplete marginal-TV remark—with a complete,
+formally verified theory of non-product Doob exposure-filtration influence governed by the
+Marton–Samson–Paulín joint-suffix coupling matrix Γ. Every foundational identity, coupling
+duality, square-root-free Schur operator bound, Θ(n) exposure-order asymmetry theorem, solvable
+Markov polymer benchmark, and v1 counterexample is verified unconditionally in standalone
+Lean 4.36.0 (65 audited theorems) and zero-float SymPy.
+Three concrete mathematical problems remain open for the four-dimensional lattice Yang–
+Mills renormalization programme and are explicitly left outside the proved claims of this paper:
+1. Discharging (H-DEC-Γ) for gauge-fixed 4D SU(Nc ) interpolating measures: Constructing an explicit exposure ordering (respecting axial gauge fixing [9] and avoiding
+premature exposure of macroscopic or large-field indicators as mandated by Theorem 4.2)
+together with a uniform joint-suffix coupling matrix Γ(k,t) obeying (19) uniformly in k and t
+in the small-field weak-coupling regime.
+2. Discharging imported structural inputs (A1)–(A2) and (H-LIP): Resolving the
+large-field suppression dichotomy and blocking-contraction hypotheses imported from [6, 7].
+3. Continuum reconstruction and mass gap: Passing from finite-volume RG–Cauchy
+16
+
+convergence to Osterwalder–Schrader reflection positivity, the thermodynamic limit, and a
+positive spectral gap remains entirely open.
+
+References
+[1] Kazuoki Azuma. Weighted sums of certain dependent random variables. Tohoku Mathematical Journal, 19(3):357–367, 1967.
+[2] Tadeusz Bałaban. Large field renormalization II. Localization, exponentiation, and bounds
+for the R operation. Communications in Mathematical Physics, 122(3):355–392, 1989.
+[3] Rajendra Bhatia and Chandler Davis. A better bound on the variance. American Mathematical Monthly, 107(4):353–357, 2000.
+[4] Jean-René Chazottes, Pierre Collet, Christof Külske, and Frank Redig. Concentration
+inequalities for random fields via coupling. Probability Theory and Related Fields, 137(1–
+2):201–225, 2007.
+[5] Jonathan Dimock. The renormalization group according to Bałaban III. Convergence.
+Annales Henri Poincaré, 15:2133–2175, 2014.
+[6] Lluis Eriksson. The Bałaban–Dimock structural package: Derivation of polymer representation, oscillation bounds, and large-field suppression for lattice Yang–Mills theory from
+primary sources. AIRR.SCIENCE Record ARR-2026-5FCQWZC9RM9TF9DV, 2026.
+[7] Lluis Eriksson. Conditional continuum limit of 4d SU(Nc ) Yang–Mills theory via two-layer
+architecture, RG–Cauchy uniqueness, and step-scaling confinement. AIRR.SCIENCE Record
+ARR-2026-1P88SB34HC8V492J, 2026.
+[8] Lluis Eriksson. Conditional ultraviolet stability in multiscale lattice gauge circuits: Exact
+Bałaban–Doob martingale telescoping, coupled small-/large-field trapping regions, and sharp
+threshold counterexamples. AIRR.SCIENCE Record ARR-2026-6RC0ZG5NW08AZ9WD,
+2026.
+[9] Lluis Eriksson. Efron–Stein influence bounds, approximate tensorization obstructions, and
+conditional (B6) polymer-remainder closure for finite-volume multiscale lattice gauge models.
+AIRR.SCIENCE Record ARR-2026-6TNWJANDFS91097E, 2026.
+[10] Lluis Eriksson. Multiscale martingale variance telescoping, exact three-regime Poincaré
+propagation, hierarchical block-spin gauge benchmarks, and sharp metastability obstructions.
+AIRR.SCIENCE Record ARR-2026-6RKVSY9K529RTVRV, 2026.
+[11] Geoffrey Grimmett. Percolation. Springer, 2nd edition, 1999.
+[12] Wassily Hoeffding. Probability inequalities for sums of bounded random variables. Journal
+of the American Statistical Association, 58(301):13–30, 1963.
+[13] David A. Klarner. Cell growth problems. Canadian Journal of Mathematics, 19:851–863,
+1967.
+[14] Neal Madras and Gordon Slade. The Self-Avoiding Walk. Birkhäuser, 1993.
+¯
+[15] Katalin Marton. Bounding d-distance
+by informational divergence: a method to prove
+measure concentration. Annals of Probability, 24(2):857–866, 1996.
+[16] Daniel Paulin. Concentration inequalities for Markov chains by Marton couplings and
+spectral methods. Electronic Journal of Probability, 20(79):1–32, 2015.
+17
+
+[17] Tiberiu Popoviciu. Sur les équations algébriques ayant toutes leurs racines réelles. Mathematica (Cluj), 9:129–145, 1935.
+[18] Paul-Marie Samson. Concentration of measure inequalities for Markov chains and ϕ-mixing
+processes. Annals of Probability, 28(1):416–461, 2000.
+
+18
+
+
